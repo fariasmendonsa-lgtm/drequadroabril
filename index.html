@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadrô Pizza · Portal Gerencial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Archivo+Black&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --vermelho: #D32027;
+    --vermelho-escuro: #9E1015;
+    --amarelo: #FFC528;
+    --amarelo-escuro: #E5A800;
+    --creme: #F2E8D5;
+    --creme-claro: #F8F1E0;
+    --preto: #1A1410;
+    --verde: #2E7D32;
+    --verde-claro: #4CAF50;
+    --laranja: #E8742C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--creme);
+    color:var(--preto);
+    min-height:100vh;
+    background-image:radial-gradient(circle at 1px 1px,rgba(26,20,16,0.04) 1px,transparent 0);
+    background-size:18px 18px;
+    overflow-x:hidden;
+  }
+  .checkered{
+    height:28px;
+    background-image:repeating-conic-gradient(var(--vermelho) 0% 25%,transparent 0% 50%);
+    background-size:28px 28px;
+    background-color:var(--creme);
+  }
+
+  /* HEADER */
+  header{
+    background:var(--creme);
+    border-bottom:4px solid var(--preto);
+    position:sticky;top:0;z-index:100;
+    box-shadow:0 4px 0 rgba(26,20,16,0.08);
+  }
+  .header-inner{
+    max-width:1400px;margin:0 auto;
+    padding:18px 32px;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:24px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:14px}
+  .logo-mark{
+    width:56px;height:56px;
+    background:var(--vermelho);
+    border:3px solid var(--preto);
+    border-radius:12px;
+    display:grid;place-items:center;
+    font-family:'Bowlby One',sans-serif;
+    color:var(--amarelo);
+    font-size:28px;
+    box-shadow:4px 4px 0 var(--preto);
+    transform:rotate(-3deg);
+  }
+  .logo-text{font-family:'Bowlby One',sans-serif;font-size:24px;line-height:0.9;letter-spacing:-0.02em}
+  .logo-text small{
+    display:block;font-family:'Space Mono',monospace;font-size:10px;
+    letter-spacing:0.2em;color:var(--vermelho);margin-top:4px;font-weight:700;
+  }
+  .month-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 18px;background:var(--amarelo);
+    border:2.5px solid var(--preto);border-radius:999px;
+    font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:0.05em;
+    box-shadow:3px 3px 0 var(--preto);transform:rotate(1deg);
+  }
+  .month-tag::before{
+    content:'';width:8px;height:8px;background:var(--vermelho);
+    border-radius:50%;box-shadow:0 0 0 2px var(--preto);
+  }
+
+  /* TAB BAR */
+  .tab-bar{
+    background:var(--preto);
+    padding:0 32px;
+    overflow-x:auto;
+    border-bottom:3px solid var(--preto);
+    position:sticky;top:96px;z-index:99;
+  }
+  .tabs{
+    max-width:1400px;margin:0 auto;
+    display:flex;gap:0;
+  }
+  .tab{
+    background:none;border:0;cursor:pointer;
+    color:rgba(242,232,213,0.6);
+    font-family:'Archivo Black',sans-serif;
+    font-size:13px;letter-spacing:0.08em;text-transform:uppercase;
+    padding:18px 22px;
+    position:relative;
+    transition:color 0.2s ease;
+    white-space:nowrap;
+    display:flex;align-items:center;gap:8px;
+  }
+  .tab:hover{color:var(--amarelo)}
+  .tab.active{color:var(--amarelo)}
+  .tab.active::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+    background:var(--amarelo);
+  }
+  .tab .tab-num{
+    font-family:'Space Mono',monospace;font-size:10px;opacity:0.6;
+  }
+  .tab.active .tab-num{opacity:1}
+  .tab .badge-count{
+    background:var(--vermelho);color:white;
+    font-size:10px;padding:2px 7px;border-radius:999px;
+    font-family:'Space Mono',monospace;
+  }
+
+  /* PANELS */
+  .panel{display:none;animation:fadeIn 0.4s ease}
+  .panel.active{display:block}
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* HERO */
+  .hero{max-width:1400px;margin:0 auto;padding:48px 32px 32px;position:relative}
+  .hero-eyebrow{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.3em;
+    color:var(--vermelho);font-weight:700;margin-bottom:16px;
+  }
+  .hero-title{
+    font-family:'Bowlby One',sans-serif;
+    font-size:clamp(40px,7vw,90px);
+    line-height:0.85;letter-spacing:-0.03em;
+    color:var(--preto);margin-bottom:20px;text-transform:uppercase;
+  }
+  .hero-title em{
+    font-style:normal;color:var(--vermelho);position:relative;display:inline-block;
+  }
+  .hero-title em::after{
+    content:'';position:absolute;bottom:8px;left:0;right:0;height:14px;
+    background:var(--amarelo);z-index:-1;transform:skewX(-8deg);
+  }
+  .hero-sub{max-width:640px;font-size:17px;line-height:1.5;color:#444}
+  .stars{position:absolute;pointer-events:none}
+  .star{
+    position:absolute;color:var(--amarelo);font-size:32px;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+  .star:nth-child(2){animation-delay:0.7s}
+  .star:nth-child(3){animation-delay:1.4s}
+  @keyframes twinkle{
+    0%,100%{opacity:0.6;transform:scale(1) rotate(0deg)}
+    50%{opacity:1;transform:scale(1.15) rotate(180deg)}
+  }
+
+  /* KPI GRID */
+  .kpis{
+    max-width:1400px;margin:0 auto;padding:0 32px 50px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+  }
+  .kpi{
+    background:white;border:3px solid var(--preto);border-radius:18px;
+    padding:22px;box-shadow:5px 5px 0 var(--preto);
+    position:relative;overflow:hidden;
+    transition:transform 0.2s ease,box-shadow 0.2s ease;
+  }
+  .kpi:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--preto)}
+  .kpi-label{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.18em;
+    color:#666;font-weight:700;text-transform:uppercase;margin-bottom:10px;
+  }
+  .kpi-value{
+    font-family:'Bowlby One',sans-serif;font-size:34px;line-height:1;
+    margin-bottom:8px;letter-spacing:-0.02em;
+  }
+  .kpi-foot{font-size:12px;color:#777;display:flex;align-items:center;gap:6px}
+  .pill{
+    display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;
+    font-size:11px;font-weight:700;letter-spacing:0.03em;
+  }
+  .pill.bad{background:#FFE0E0;color:var(--vermelho-escuro)}
+  .pill.good{background:#DFF5E1;color:var(--verde)}
+  .pill.warn{background:#FFF1CC;color:#8A5A00}
+  .kpi.accent-red{background:var(--vermelho);color:white}
+  .kpi.accent-red .kpi-label,.kpi.accent-red .kpi-foot{color:rgba(255,255,255,0.85)}
+  .kpi.accent-yellow{background:var(--amarelo)}
+
+  /* SECTIONS */
+  section{max-width:1400px;margin:0 auto;padding:32px}
+  .sec-head{
+    margin-bottom:24px;display:flex;align-items:flex-end;
+    justify-content:space-between;flex-wrap:wrap;gap:16px;
+  }
+  .sec-num{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.3em;
+    color:var(--vermelho);font-weight:700;margin-bottom:8px;
+  }
+  .sec-title{
+    font-family:'Bowlby One',sans-serif;
+    font-size:clamp(32px,4vw,48px);
+    line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;
+  }
+  .sec-desc{color:#555;max-width:520px;font-size:14px;line-height:1.5}
+
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+  .card{
+    background:white;border:3px solid var(--preto);border-radius:20px;
+    padding:28px;box-shadow:6px 6px 0 var(--preto);
+  }
+  .card h3{
+    font-family:'Archivo Black',sans-serif;font-size:18px;margin-bottom:18px;
+    text-transform:uppercase;letter-spacing:0.02em;
+  }
+  .card-head-row{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px;
+  }
+  .card-head-row h3{margin:0}
+  .chart-wrap{height:340px;position:relative}
+
+  /* FILTER CHIPS */
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:var(--creme);border:2px solid var(--preto);
+    padding:6px 14px;border-radius:999px;cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+    letter-spacing:0.05em;text-transform:uppercase;
+    transition:all 0.15s ease;
+  }
+  .chip:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--preto)}
+  .chip.active{background:var(--vermelho);color:white}
+
+  /* ALERT */
+  .alert-critical{
+    background:var(--preto);color:var(--creme);
+    border-radius:24px;padding:32px 36px;border:3px solid var(--preto);
+    box-shadow:8px 8px 0 var(--vermelho);position:relative;overflow:hidden;
+  }
+  .alert-critical::before{
+    content:'!';position:absolute;top:-20px;right:-10px;
+    font-family:'Bowlby One',sans-serif;font-size:220px;
+    color:var(--vermelho);opacity:0.3;line-height:1;
+  }
+  .alert-critical .label{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.3em;
+    color:var(--amarelo);margin-bottom:12px;
+  }
+  .alert-critical h2{
+    font-family:'Bowlby One',sans-serif;
+    font-size:clamp(28px,4vw,42px);line-height:1;margin-bottom:14px;text-transform:uppercase;
+  }
+  .alert-critical p{font-size:16px;line-height:1.5;max-width:800px;color:rgba(242,232,213,0.9)}
+  .alert-critical .num{color:var(--vermelho);font-weight:700}
+  .alert-critical .num-good{color:var(--amarelo);font-weight:700}
+
+  /* DRE */
+  .dre-table{width:100%;border-collapse:collapse;font-size:14px}
+  .dre-table tr{border-bottom:1.5px dashed rgba(26,20,16,0.15)}
+  .dre-table tr:last-child{border:0}
+  .dre-table td{padding:12px 8px}
+  .dre-table td:nth-child(2){text-align:right;font-family:'Space Mono',monospace;font-weight:700}
+  .dre-table td:nth-child(3){text-align:right;color:#888;width:70px}
+  .dre-table .group{
+    font-family:'Archivo Black',sans-serif;font-size:12px;
+    text-transform:uppercase;letter-spacing:0.05em;
+    background:var(--creme);color:var(--vermelho-escuro);
+  }
+  .dre-table .group td{padding:14px 8px 8px}
+  .dre-table .total{
+    font-family:'Bowlby One',sans-serif;
+    background:var(--preto);color:var(--creme);font-size:15px;
+  }
+  .dre-table .total td{padding:16px 12px}
+  .dre-table .negative{color:var(--vermelho)}
+
+  /* BARS */
+  .bar-row{
+    display:grid;grid-template-columns:200px 1fr 90px 24px;
+    align-items:center;gap:14px;padding:12px 8px;
+    border-bottom:1px dashed rgba(0,0,0,0.08);
+    cursor:pointer;
+    transition:background 0.15s ease;
+    border-radius:6px;
+  }
+  .bar-row:hover{background:var(--creme-claro)}
+  .bar-name{font-size:13px;font-weight:600}
+  .bar-track{
+    height:14px;background:var(--creme);border:1.5px solid var(--preto);
+    border-radius:8px;overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;background:linear-gradient(90deg,var(--vermelho),var(--vermelho-escuro));
+    border-radius:6px 0 0 6px;transition:width 1s ease;
+  }
+  .bar-fill.warn{background:linear-gradient(90deg,var(--amarelo),var(--amarelo-escuro))}
+  .bar-fill.ok{background:linear-gradient(90deg,var(--verde-claro),var(--verde))}
+  .bar-val{text-align:right;font-family:'Space Mono',monospace;font-size:12px;font-weight:700}
+  .bar-arrow{
+    font-family:'Bowlby One',sans-serif;color:#999;font-size:14px;
+    transition:transform 0.2s ease;text-align:center;
+  }
+  .bar-row.open .bar-arrow{transform:rotate(90deg);color:var(--vermelho)}
+
+  .bar-detail{
+    display:none;background:var(--creme-claro);border-left:3px solid var(--vermelho);
+    padding:14px 16px;margin:6px 0 10px;border-radius:0 8px 8px 0;
+    font-size:13px;line-height:1.65;color:#444;
+  }
+  .bar-detail.open{display:block;animation:fadeIn 0.3s ease}
+  .bar-detail strong{color:var(--preto)}
+
+  /* CHECKLIST */
+  .plan-summary{
+    background:var(--amarelo);
+    border:3px solid var(--preto);
+    border-radius:20px;
+    padding:22px 28px;
+    box-shadow:6px 6px 0 var(--preto);
+    margin-bottom:30px;
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:20px;
+  }
+  .plan-summary-info{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .plan-progress-ring{position:relative;width:90px;height:90px;flex-shrink:0}
+  .plan-progress-ring svg{transform:rotate(-90deg)}
+  .plan-progress-ring .ring-bg{stroke:rgba(26,20,16,0.15)}
+  .plan-progress-ring .ring-fill{
+    stroke:var(--preto);stroke-linecap:round;
+    transition:stroke-dashoffset 0.5s ease;
+  }
+  .plan-progress-ring .ring-text{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-family:'Bowlby One',sans-serif;font-size:22px;
+  }
+  .plan-summary h3{
+    font-family:'Bowlby One',sans-serif;font-size:24px;
+    line-height:1;margin-bottom:6px;text-transform:uppercase;
+  }
+  .plan-summary p{font-size:14px;color:#444;font-weight:600}
+  .plan-stats{display:flex;gap:18px;align-items:center}
+  .plan-stat{text-align:center}
+  .plan-stat .n{
+    font-family:'Bowlby One',sans-serif;font-size:32px;line-height:1;color:var(--preto);
+  }
+  .plan-stat .l{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.15em;
+    color:#444;font-weight:700;text-transform:uppercase;
+  }
+  .reset-btn{
+    background:var(--preto);color:var(--amarelo);
+    border:2.5px solid var(--preto);
+    padding:10px 18px;border-radius:999px;cursor:pointer;
+    font-family:'Archivo Black',sans-serif;font-size:11px;
+    letter-spacing:0.1em;text-transform:uppercase;
+    transition:all 0.15s ease;
+  }
+  .reset-btn:hover{background:var(--vermelho);color:white;transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--preto)}
+
+  .pontos{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+
+  .ponto{
+    background:white;border:3px solid var(--preto);border-radius:20px;
+    padding:28px;box-shadow:6px 6px 0 var(--preto);
+    position:relative;
+    transition:transform 0.2s ease,box-shadow 0.2s ease,background 0.3s ease,opacity 0.3s ease;
+  }
+  .ponto:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--preto)}
+  .ponto.done{
+    background:var(--creme-claro);
+    opacity:0.78;
+  }
+  .ponto.done h4, .ponto.done .ponto-desc{
+    text-decoration:line-through;color:#888;
+  }
+  .ponto-num{
+    position:absolute;top:-22px;left:24px;
+    background:var(--amarelo);border:3px solid var(--preto);
+    border-radius:50%;width:48px;height:48px;
+    display:grid;place-items:center;
+    font-family:'Bowlby One',sans-serif;font-size:18px;
+    box-shadow:3px 3px 0 var(--preto);
+    transition:background 0.3s ease,color 0.3s ease;
+  }
+  .ponto.done .ponto-num{background:var(--verde);color:white}
+
+  .ponto-cat{
+    display:inline-block;font-family:'Space Mono',monospace;
+    font-size:10px;letter-spacing:0.2em;padding:4px 10px;
+    border:2px solid var(--preto);border-radius:999px;
+    margin-top:8px;margin-bottom:14px;font-weight:700;
+  }
+  .ponto-cat.urgente{background:var(--vermelho);color:white}
+  .ponto-cat.medio{background:var(--amarelo)}
+  .ponto-cat.baixo{background:var(--creme)}
+  .ponto h4{
+    font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1.15;
+    text-transform:uppercase;margin-bottom:12px;
+  }
+  .ponto-desc{font-size:14px;line-height:1.55;color:#444;margin-bottom:14px}
+  .acao{
+    background:var(--creme-claro);border-left:4px solid var(--vermelho);
+    padding:12px 14px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;
+  }
+  .acao strong{
+    display:block;font-family:'Archivo Black',sans-serif;font-size:11px;
+    letter-spacing:0.1em;color:var(--vermelho);margin-bottom:6px;text-transform:uppercase;
+  }
+  .impacto{
+    margin-top:12px;font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--verde);font-weight:700;
+  }
+
+  .ponto-foot{
+    margin-top:18px;
+    border-top:1.5px dashed rgba(0,0,0,0.12);
+    padding-top:16px;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;flex-wrap:wrap;
+  }
+  .check-btn{
+    background:white;color:var(--preto);
+    border:2.5px solid var(--preto);
+    padding:10px 18px;border-radius:999px;cursor:pointer;
+    font-family:'Archivo Black',sans-serif;font-size:11px;
+    letter-spacing:0.1em;text-transform:uppercase;
+    transition:all 0.15s ease;
+    display:flex;align-items:center;gap:8px;
+  }
+  .check-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--preto)}
+  .check-circle{
+    width:18px;height:18px;border:2px solid currentColor;border-radius:50%;
+    display:grid;place-items:center;flex-shrink:0;
+    transition:all 0.15s ease;font-size:11px;font-weight:bold;
+  }
+  .ponto.done .check-btn{
+    background:var(--verde);color:white;border-color:var(--verde);
+  }
+  .ponto.done .check-circle{
+    background:white;color:var(--verde);
+  }
+  .ponto.done .check-circle::before{content:'✓'}
+  .saved-tag{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.15em;
+    color:#999;font-weight:700;text-transform:uppercase;
+  }
+
+  /* PROJEÇÃO */
+  .projection{
+    background:linear-gradient(135deg,var(--vermelho) 0%,var(--vermelho-escuro) 100%);
+    color:white;border-radius:28px;padding:40px;
+    border:3px solid var(--preto);box-shadow:10px 10px 0 var(--preto);
+    position:relative;overflow:hidden;
+  }
+  .projection::after{
+    content:'';position:absolute;top:-50px;right:-50px;
+    width:220px;height:220px;
+    background-image:repeating-conic-gradient(rgba(255,255,255,0.08) 0% 25%,transparent 0% 50%);
+    background-size:40px 40px;border-radius:50%;
+  }
+  .projection-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;position:relative}
+  .projection-head .badge{
+    background:var(--amarelo);color:var(--preto);
+    padding:6px 14px;border-radius:999px;border:2.5px solid var(--preto);
+    font-family:'Archivo Black',sans-serif;font-size:12px;letter-spacing:0.05em;
+    transform:rotate(-2deg);
+  }
+  .projection h2{
+    font-family:'Bowlby One',sans-serif;
+    font-size:clamp(36px,5vw,56px);
+    line-height:0.95;margin-bottom:12px;text-transform:uppercase;position:relative;
+  }
+  .projection > p{
+    max-width:680px;font-size:15px;line-height:1.55;
+    color:rgba(255,255,255,0.9);margin-bottom:32px;position:relative;
+  }
+  .proj-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+    position:relative;margin-bottom:24px;
+  }
+  .proj-card{
+    background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);
+    border:2px solid rgba(255,255,255,0.3);border-radius:16px;padding:22px;
+  }
+  .proj-card .lbl{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.18em;
+    opacity:0.85;margin-bottom:10px;text-transform:uppercase;
+  }
+  .proj-card .val{
+    font-family:'Bowlby One',sans-serif;font-size:28px;line-height:1;
+    margin-bottom:6px;letter-spacing:-0.02em;
+  }
+  .proj-card .delta{
+    font-size:12px;opacity:0.85;font-family:'Space Mono',monospace;font-weight:700;
+  }
+
+  .proj-table{
+    background:white;color:var(--preto);border-radius:16px;
+    padding:24px;position:relative;border:2px solid var(--preto);
+  }
+  .proj-table h4{
+    font-family:'Archivo Black',sans-serif;font-size:14px;
+    text-transform:uppercase;letter-spacing:0.05em;
+    margin-bottom:16px;color:var(--vermelho);
+  }
+  .proj-table table{width:100%;border-collapse:collapse;font-size:14px}
+  .proj-table tr{border-bottom:1px dashed rgba(0,0,0,0.1)}
+  .proj-table td{padding:8px 6px}
+  .proj-table td:nth-child(2),.proj-table td:nth-child(3){
+    text-align:right;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;
+  }
+  .proj-table thead td{
+    font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:0.08em;
+    text-transform:uppercase;color:#777;border-bottom:2px solid var(--preto);
+  }
+  .proj-table .total-row{
+    font-family:'Bowlby One',sans-serif;font-size:14px;
+    border-top:2px solid var(--preto);border-bottom:0;
+  }
+  .proj-table .total-row td{padding:14px 6px}
+  .proj-table .neg{color:var(--vermelho)}
+
+  .breakeven{
+    margin-top:24px;background:var(--amarelo);color:var(--preto);
+    border:2.5px solid var(--preto);border-radius:16px;
+    padding:22px 26px;position:relative;
+  }
+  .breakeven .lbl{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.18em;
+    margin-bottom:6px;font-weight:700;
+  }
+  .breakeven h4{font-family:'Bowlby One',sans-serif;font-size:22px;line-height:1.1}
+
+  /* TOAST */
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--preto);color:var(--creme);
+    padding:14px 24px;border-radius:999px;border:2.5px solid var(--preto);
+    box-shadow:4px 4px 0 var(--vermelho);
+    font-family:'Archivo Black',sans-serif;font-size:12px;
+    letter-spacing:0.08em;text-transform:uppercase;
+    z-index:200;
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    display:flex;align-items:center;gap:10px;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast .toast-icon{
+    width:22px;height:22px;background:var(--amarelo);
+    color:var(--preto);border-radius:50%;
+    display:grid;place-items:center;font-size:13px;
+  }
+
+  /* CONFETTI */
+  .confetti{
+    position:fixed;width:10px;height:14px;pointer-events:none;z-index:300;
+    top:-20px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(105vh) rotate(720deg);opacity:0}
+  }
+
+  /* FOOTER */
+  footer{
+    background:var(--preto);color:var(--creme);
+    padding:50px 32px 30px;margin-top:60px;text-align:center;
+  }
+  footer .mark{
+    font-family:'Bowlby One',sans-serif;font-size:32px;
+    color:var(--amarelo);margin-bottom:14px;
+  }
+  footer .small{
+    font-family:'Space Mono',monospace;font-size:12px;
+    letter-spacing:0.1em;opacity:0.6;
+  }
+
+  @media (max-width:1100px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid-2{grid-template-columns:1fr}
+    .pontos{grid-template-columns:1fr}
+    .proj-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .kpis{grid-template-columns:1fr}
+    .header-inner{flex-direction:column;align-items:flex-start}
+    .hero{padding:32px 20px}
+    section{padding:20px}
+    .alert-critical,.projection,.card{padding:24px}
+    .tab-bar{top:140px}
+    .bar-row{grid-template-columns:120px 1fr 70px 16px;gap:8px}
+    .bar-name{font-size:12px}
+    .plan-summary{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="checkered"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">Q</div>
+      <div class="logo-text">
+        QUADRÔ<br>PIZZA
+        <small>PORTAL · GERENCIAL</small>
+      </div>
+    </div>
+    <div class="month-tag">ABRIL · 2026 / PROJ. MAIO</div>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="visao"><span class="tab-num">01</span> Visão geral</button>
+    <button class="tab" data-tab="vendas"><span class="tab-num">02</span> Vendas</button>
+    <button class="tab" data-tab="despesas"><span class="tab-num">03</span> Despesas</button>
+    <button class="tab" data-tab="plano"><span class="tab-num">04</span> Plano de ação <span class="badge-count" id="planBadge">0/6</span></button>
+    <button class="tab" data-tab="maio"><span class="tab-num">05</span> Projeção Maio</button>
+  </div>
+</nav>
+
+<!-- ABA 1 -->
+<div class="panel active" id="visao">
+  <div class="hero">
+    <div class="stars">
+      <span class="star" style="top:10px;right:80px">✦</span>
+      <span class="star" style="top:80px;right:20px">✦</span>
+      <span class="star" style="top:140px;right:160px">✧</span>
+    </div>
+    <div class="hero-eyebrow">// DASHBOARD DE PERFORMANCE</div>
+    <h1 class="hero-title">A operação<br><em>tá pedindo</em><br>ajuste.</h1>
+    <p class="hero-sub">
+      Visão geral de abril/2026 com diagnóstico financeiro, pontos críticos da operação
+      e recomendações práticas para virar o resultado.
+    </p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi accent-yellow">
+      <div class="kpi-label">FATURAMENTO BRUTO</div>
+      <div class="kpi-value">R$ 32.984</div>
+      <div class="kpi-foot">1.406 vendas · ticket R$ 23,46</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CMV</div>
+      <div class="kpi-value">41,5%</div>
+      <div class="kpi-foot"><span class="pill warn">META 30-35%</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">DESPESAS / RECEITA</div>
+      <div class="kpi-value">69,0%</div>
+      <div class="kpi-foot"><span class="pill bad">CRÍTICO</span></div>
+    </div>
+    <div class="kpi accent-red">
+      <div class="kpi-label">RESULTADO LÍQUIDO</div>
+      <div class="kpi-value">−R$ 10.736</div>
+      <div class="kpi-foot">prejuízo de 32,5% sobre receita</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="alert-critical">
+      <div class="label">// DIAGNÓSTICO PRINCIPAL</div>
+      <h2>A casa fechou abril<br>no vermelho.</h2>
+      <p>
+        O faturamento de <span class="num-good">R$ 32.984,44</span> não cobriu o custo total da operação,
+        que somou <span class="num">R$ 43.720,48</span> entre CMV, custos fixos, folha, impostos e retiradas
+        dos sócios. O resultado real foi um prejuízo operacional de
+        <span class="num">R$ 10.736,04</span>, equivalente a <span class="num">−32,5%</span> da receita.
+        O ponto mais grave é que <strong>R$ 14.687 saíram em "Despesas Diversas" (LUCAS + LUIZA/ALE)</strong>,
+        que representam 44,5% do faturamento — um pró-labore acima do que a operação suporta hoje.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">// 01 · ONDE FOI O DINHEIRO</div>
+        <h2 class="sec-title">Quebra do<br>resultado.</h2>
+      </div>
+      <p class="sec-desc">Cada R$ 100 que entrou foi distribuído assim — e R$ 32,55 ficaram faltando.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Distribuição do faturamento</h3>
+        <div class="chart-wrap"><canvas id="distribChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>DRE simplificado</h3>
+        <table class="dre-table">
+          <tr><td><strong>(+) Faturamento Bruto</strong></td><td>32.984,44</td><td>100,0%</td></tr>
+          <tr class="group"><td colspan="3">Custos variáveis</td></tr>
+          <tr><td>(−) CMV</td><td class="negative">−13.690,46</td><td>41,5%</td></tr>
+          <tr><td>(−) Impostos</td><td class="negative">−1.391,10</td><td>4,2%</td></tr>
+          <tr class="group"><td colspan="3">Custos fixos e despesas</td></tr>
+          <tr><td>(−) Aluguel + sala 2</td><td class="negative">−3.470,97</td><td>10,5%</td></tr>
+          <tr><td>(−) Despesas bancárias</td><td class="negative">−5.035,29</td><td>15,3%</td></tr>
+          <tr><td>(−) Folha + encargos</td><td class="negative">−4.123,53</td><td>12,5%</td></tr>
+          <tr><td>(−) Retirada sócios</td><td class="negative">−14.687,05</td><td>44,5%</td></tr>
+          <tr><td>(−) Outros</td><td class="negative">−1.322,08</td><td>4,0%</td></tr>
+          <tr class="total"><td>(=) RESULTADO</td><td>−10.736,04</td><td>−32,5%</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABA 2 -->
+<div class="panel" id="vendas">
+  <section style="padding-top:48px">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">// 02 · COMPORTAMENTO DE VENDAS</div>
+        <h2 class="sec-title">Faturamento<br>diário.</h2>
+      </div>
+      <p class="sec-desc">
+        20 dias com vendas em abril. Quintas e segundas puxam, o dia 20/04 destoa
+        (apenas R$ 52,88 — possível fechamento).
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head-row">
+        <h3>Vendas por dia</h3>
+        <div class="chips" id="diaFiltros">
+          <button class="chip active" data-dia="todos">Todos</button>
+          <button class="chip" data-dia="quarta">Quartas</button>
+          <button class="chip" data-dia="quinta">Quintas</button>
+          <button class="chip" data-dia="sexta">Sextas</button>
+          <button class="chip" data-dia="segunda">Segundas</button>
+          <button class="chip" data-dia="terca">Terças</button>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:380px"><canvas id="dailyChart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Média por dia da semana</h3>
+        <div class="chart-wrap" style="height:300px"><canvas id="weekdayChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Estatísticas</h3>
+        <table class="dre-table">
+          <tr><td><strong>Total de vendas</strong></td><td>1.406</td><td></td></tr>
+          <tr><td><strong>Dias com operação</strong></td><td>20</td><td></td></tr>
+          <tr><td><strong>Dias fechados</strong></td><td>10</td><td></td></tr>
+          <tr><td>Ticket médio</td><td>R$ 23,46</td><td></td></tr>
+          <tr><td>Média de vendas/dia</td><td>70</td><td></td></tr>
+          <tr><td>Faturamento médio/dia</td><td>R$ 1.649</td><td></td></tr>
+          <tr><td>Melhor dia</td><td>23/04 — R$ 2.327</td><td></td></tr>
+          <tr><td>Pior dia (com operação)</td><td>20/04 — R$ 53</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABA 3 -->
+<div class="panel" id="despesas">
+  <section style="padding-top:48px">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">// 03 · MAIORES BURACOS DO CAIXA</div>
+        <h2 class="sec-title">Despesas que<br>mais pesam.</h2>
+      </div>
+      <p class="sec-desc">
+        Top 7 saídas do mês. <strong>Clique em cada barra</strong> para ver o detalhe e o que fazer.
+      </p>
+    </div>
+
+    <div class="card">
+      <div id="bars">
+
+        <div class="bar-row" data-detail="d1">
+          <div class="bar-name">Retirada sócios</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+          <div class="bar-val">R$ 14.687</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d1">
+          <strong>O que é:</strong> "Despesas Diversas" do DRE — pagamentos para LUCAS (R$ 6.889,18) e LUIZA/ALE (R$ 7.797,87). Funcionalmente, é a retirada dos sócios da operação.<br>
+          <strong>Por que é o problema #1:</strong> sozinha consome 44,5% da receita do mês. Sem ela, o mês teria fechado positivo.<br>
+          <strong>O que fazer:</strong> definir pró-labore conjunto teto de R$ 7.500/mês até a operação estabilizar (ver Plano #1).
+        </div>
+
+        <div class="bar-row" data-detail="d2">
+          <div class="bar-name">CMV (mercadoria)</div>
+          <div class="bar-track"><div class="bar-fill" style="width:93%"></div></div>
+          <div class="bar-val">R$ 13.690</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d2">
+          <strong>O que é:</strong> custo da matéria-prima e bebidas (Copal, Oesa, Spal, Fort Atacadista, etc.).<br>
+          <strong>Indicador:</strong> 41,5% do faturamento — acima da meta saudável (30-35%) para pizzaria. Cada 1pp de redução vale R$ 330/mês.<br>
+          <strong>O que fazer:</strong> renegociar fornecedores principais e implantar ficha técnica com gramagem fixa por pizza (ver Plano #2).
+        </div>
+
+        <div class="bar-row" data-detail="d3">
+          <div class="bar-name">Despesas bancárias</div>
+          <div class="bar-track"><div class="bar-fill" style="width:34%"></div></div>
+          <div class="bar-val">R$ 5.035</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d3">
+          <strong>Composição:</strong> Financiamento R$ 2.229,28 + Empréstimo R$ 1.763,01 + Fatura cartão R$ 1.043,00.<br>
+          <strong>Peso:</strong> 15,3% da receita — 3ª maior saída.<br>
+          <strong>O que fazer:</strong> buscar portabilidade ou alongamento de prazo para reduzir parcela mensal (ver Plano #3).
+        </div>
+
+        <div class="bar-row" data-detail="d4">
+          <div class="bar-name">Folha + encargos</div>
+          <div class="bar-track"><div class="bar-fill warn" style="width:28%"></div></div>
+          <div class="bar-val">R$ 4.124</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d4">
+          <strong>Composição:</strong> Salários líquidos R$ 2.925,53 + Bonificações R$ 300 + Vale Alim. R$ 200 + Extras R$ 75 + INSS/FGTS R$ 623.<br>
+          <strong>Equipe:</strong> Mariana Gabriela (atendente) + Samara Cristina (atendente).<br>
+          <strong>Avaliação:</strong> dentro do esperado para o porte (12,5% da receita) — não é o problema agora.
+        </div>
+
+        <div class="bar-row" data-detail="d5">
+          <div class="bar-name">Aluguel (loja + sala 2)</div>
+          <div class="bar-track"><div class="bar-fill warn" style="width:24%"></div></div>
+          <div class="bar-val">R$ 3.471</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d5">
+          <strong>Composição:</strong> Aluguel principal R$ 1.716,15 + Aluguel sala 2 R$ 1.754,82.<br>
+          <strong>Pergunta importante:</strong> a sala 2 está sendo usada? Se for estoque ou produção, ok. Se está ociosa, é um custo evitável.<br>
+          <strong>Ação:</strong> revisar utilidade da sala 2 e avaliar consolidação no espaço principal.
+        </div>
+
+        <div class="bar-row" data-detail="d6">
+          <div class="bar-name">Impostos</div>
+          <div class="bar-track"><div class="bar-fill warn" style="width:9%"></div></div>
+          <div class="bar-val">R$ 1.391</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d6">
+          <strong>Composição:</strong> Simples Nacional R$ 519,70 + ICMS R$ 383,64 + COFINS R$ 143,88 + IRPJ R$ 68,88 + CSSL R$ 43,83 + PIS R$ 31,17 + Taxas R$ 200.<br>
+          <strong>Avaliação:</strong> 4,2% do faturamento — coerente com Simples Nacional. Sem oportunidade fácil de redução.
+        </div>
+
+        <div class="bar-row" data-detail="d7">
+          <div class="bar-name">Software (Sistema)</div>
+          <div class="bar-track"><div class="bar-fill ok" style="width:4%"></div></div>
+          <div class="bar-val">R$ 643</div>
+          <div class="bar-arrow">›</div>
+        </div>
+        <div class="bar-detail" id="d7">
+          <strong>O que é:</strong> Liquidação boleto LIVN Software.<br>
+          <strong>Avaliação:</strong> 1,9% da receita — investimento em controle operacional. Mantenha.
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABA 4 -->
+<div class="panel" id="plano">
+  <section style="padding-top:48px">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">// 04 · PLANO DE AÇÃO</div>
+        <h2 class="sec-title">O que precisa<br>ser feito agora.</h2>
+      </div>
+      <p class="sec-desc">
+        Marque cada item conforme for executando. Seu progresso fica salvo automaticamente
+        no navegador.
+      </p>
+    </div>
+
+    <div class="plan-summary">
+      <div class="plan-summary-info">
+        <div class="plan-progress-ring">
+          <svg width="90" height="90">
+            <circle class="ring-bg" cx="45" cy="45" r="38" fill="none" stroke-width="8"/>
+            <circle class="ring-fill" id="progressRing" cx="45" cy="45" r="38" fill="none" stroke-width="8"
+              stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+          </svg>
+          <div class="ring-text" id="progressPct">0%</div>
+        </div>
+        <div>
+          <h3 id="planTitle">Vamos começar?</h3>
+          <p id="planSubtitle">Conclua os 6 itens para virar o resultado da operação</p>
+        </div>
+      </div>
+      <div class="plan-stats">
+        <div class="plan-stat">
+          <div class="n" id="doneCount">0</div>
+          <div class="l">Concluídos</div>
+        </div>
+        <div class="plan-stat">
+          <div class="n" id="todoCount">6</div>
+          <div class="l">Pendentes</div>
+        </div>
+        <button class="reset-btn" id="resetBtn">↻ Resetar</button>
+      </div>
+    </div>
+
+    <div class="pontos">
+
+      <div class="ponto" data-id="p1">
+        <div class="ponto-num">1</div>
+        <span class="ponto-cat urgente">URGENTE</span>
+        <h4>Reduzir retirada dos sócios</h4>
+        <p class="ponto-desc">
+          As "Despesas Diversas" (LUCAS + LUIZA/ALE = R$ 14.687) representam 44,5% da receita.
+          Sozinhas, transformam um mês positivo em prejuízo. Definir pró-labore fixo em até
+          20-25% do faturamento enquanto a operação não estabiliza.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Estabelecer pró-labore conjunto teto de R$ 7.500/mês até atingir lucro recorrente.
+          O excedente fica como reserva de capital de giro.
+        </div>
+        <div class="impacto">↗ IMPACTO: +R$ 7.187/mês no caixa</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+      <div class="ponto" data-id="p2">
+        <div class="ponto-num">2</div>
+        <span class="ponto-cat urgente">URGENTE</span>
+        <h4>Atacar CMV de 41,5%</h4>
+        <p class="ponto-desc">
+          O custo da mercadoria está acima do saudável (30-35% para pizzaria). Cada ponto
+          percentual a menos no CMV vale R$ 330/mês. Foco em revisar fornecedores principais
+          (Copal, Oesa, Spal Bebidas, Fort Atacadista) e reduzir desperdício.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Cotar 3 fornecedores para queijo, calabresa, farinha e refrigerante. Implementar
+          ficha técnica de cada pizza com gramagem fixa. Meta: CMV em 36% até julho.
+        </div>
+        <div class="impacto">↗ IMPACTO: +R$ 1.815/mês economizando 5,5pp</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+      <div class="ponto" data-id="p3">
+        <div class="ponto-num">3</div>
+        <span class="ponto-cat urgente">URGENTE</span>
+        <h4>Renegociar dívidas bancárias</h4>
+        <p class="ponto-desc">
+          R$ 5.035/mês em despesas bancárias (financiamento + empréstimo + fatura) consomem
+          15,3% da receita. É a 3ª maior saída. Vale buscar portabilidade de crédito ou
+          alongamento de prazo para reduzir parcela mensal.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Procurar Sicredi e mais 2 bancos para refinanciar o saldo devedor. Trocar fatura do
+          cartão por capital de giro com taxa menor.
+        </div>
+        <div class="impacto">↗ IMPACTO: +R$ 1.000-1.500/mês com renegociação</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+      <div class="ponto" data-id="p4">
+        <div class="ponto-num">4</div>
+        <span class="ponto-cat medio">MÉDIO PRAZO</span>
+        <h4>Aumentar ticket médio</h4>
+        <p class="ponto-desc">
+          Ticket atual de R$ 23,46 é baixo — equivale a 1 pizza individual + bebida. Combos,
+          sobremesas e brindes em pedidos acima de R$ 35 podem subir o ticket sem grande
+          esforço de produção.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Criar combo "Quadrô + Bebida + Mini" por R$ 32. Treinar atendentes para sugerir
+          bebida e mini-pizza doce. Meta: ticket de R$ 28 em 60 dias.
+        </div>
+        <div class="impacto">↗ IMPACTO: +R$ 6.400/mês mantendo volume</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+      <div class="ponto" data-id="p5">
+        <div class="ponto-num">5</div>
+        <span class="ponto-cat medio">MÉDIO PRAZO</span>
+        <h4>Ativar sábado, domingo e feriados</h4>
+        <p class="ponto-desc">
+          A loja não vendeu nos sábados, domingos e dias 3, 4, 5, 11, 12, 18, 19, 21, 25 e 26.
+          São aproximadamente 10 dias do mês fechados. Se a localização (Univali) não permite,
+          explorar delivery próprio ou eventos pontuais nesses dias.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Testar abertura aos sábados durante 1 mês com cardápio reduzido. Avaliar parceria
+          com iFood/Rappi para domingos. Mensurar margem incremental.
+        </div>
+        <div class="impacto">↗ IMPACTO: potencial de +R$ 6.000-8.000/mês</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+      <div class="ponto" data-id="p6">
+        <div class="ponto-num">6</div>
+        <span class="ponto-cat baixo">CONTROLE</span>
+        <h4>Implantar controle diário de caixa</h4>
+        <p class="ponto-desc">
+          O DRE de abril tinha campos de estoque inicial/final em branco e separação de
+          pagamentos (dinheiro/PIX/cartão) sem preenchimento. Sem essas informações, fica
+          impossível medir margem real, fluxo de caixa e CMV semanal com precisão.
+        </p>
+        <div class="acao">
+          <strong>AÇÃO PRÁTICA</strong>
+          Fechar caixa todo dia preenchendo: vendas por meio de pagamento, estoque-chave
+          (queijo, massa, refrigerante) e despesas pagas no dia. Revisar este portal semanalmente.
+        </div>
+        <div class="impacto">↗ IMPACTO: visibilidade total para decisões</div>
+        <div class="ponto-foot">
+          <button class="check-btn"><span class="check-circle"></span><span class="btn-label">Marcar como feito</span></button>
+          <span class="saved-tag" data-saved></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- ABA 5 -->
+<div class="panel" id="maio">
+  <section style="padding-top:48px">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">// 05 · PROJEÇÃO</div>
+        <h2 class="sec-title">Maio com<br>+5% de receita.</h2>
+      </div>
+      <p class="sec-desc">
+        Projetando o cenário com crescimento de 5% sobre abril, mantendo a mesma estrutura
+        atual de custos e retiradas.
+      </p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:32px">
+      <div class="card">
+        <h3>Abril (real) vs Maio (projetado)</h3>
+        <div class="chart-wrap" style="height:340px"><canvas id="abrilMaioChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Cenário com plano executado</h3>
+        <p style="font-size:14px;color:#555;line-height:1.5;margin-bottom:14px">
+          Se você aplicar os 3 primeiros itens do plano de ação (reduzir retirada, atacar CMV
+          e renegociar dívidas), a virada acontece já em maio:
+        </p>
+        <div class="chart-wrap" style="height:240px"><canvas id="cenariosChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="projection">
+      <div class="projection-head">
+        <span class="badge">+5% sobre abril</span>
+      </div>
+      <h2>R$ 34.633,66</h2>
+      <p>
+        Esta é a projeção de faturamento para maio. Mas atenção: <strong>o crescimento de 5%
+        sozinho não é suficiente para virar o resultado.</strong> Com a mesma estrutura de
+        custos, a operação ainda fecha no vermelho.
+      </p>
+
+      <div class="proj-grid">
+        <div class="proj-card">
+          <div class="lbl">RECEITA PROJETADA</div>
+          <div class="val">R$ 34.634</div>
+          <div class="delta">↗ +R$ 1.649 vs abril</div>
+        </div>
+        <div class="proj-card">
+          <div class="lbl">CUSTO TOTAL</div>
+          <div class="val">R$ 44.474</div>
+          <div class="delta">CMV/impostos sobem; resto fixo</div>
+        </div>
+        <div class="proj-card">
+          <div class="lbl">RESULTADO PROJETADO</div>
+          <div class="val">−R$ 9.841</div>
+          <div class="delta">↗ melhora de R$ 895 vs abril</div>
+        </div>
+      </div>
+
+      <div class="proj-table">
+        <h4>Comparativo abril (real) vs maio (projetado +5%)</h4>
+        <table>
+          <thead>
+            <tr><td>Linha</td><td>Abril</td><td>Maio (+5%)</td></tr>
+          </thead>
+          <tbody>
+            <tr><td>Faturamento bruto</td><td>32.984,44</td><td>34.633,66</td></tr>
+            <tr><td>(−) CMV (41,5%)</td><td class="neg">−13.690,46</td><td class="neg">−14.374,98</td></tr>
+            <tr><td>(−) Impostos</td><td class="neg">−1.391,10</td><td class="neg">−1.460,65</td></tr>
+            <tr><td>(−) Folha + encargos</td><td class="neg">−4.123,53</td><td class="neg">−4.123,53</td></tr>
+            <tr><td>(−) Aluguel</td><td class="neg">−3.470,97</td><td class="neg">−3.470,97</td></tr>
+            <tr><td>(−) Despesas bancárias</td><td class="neg">−5.035,29</td><td class="neg">−5.035,29</td></tr>
+            <tr><td>(−) Retirada sócios</td><td class="neg">−14.687,05</td><td class="neg">−14.687,05</td></tr>
+            <tr><td>(−) Outros</td><td class="neg">−1.322,08</td><td class="neg">−1.322,08</td></tr>
+            <tr class="total-row"><td>RESULTADO</td><td class="neg">−10.736,04</td><td class="neg">−9.840,90</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="breakeven">
+        <div class="lbl">PARA EQUILIBRAR</div>
+        <h4>Faturamento mínimo: R$ 49.500/mês</h4>
+        <p style="margin-top:8px;font-size:14px;line-height:1.5">
+          Mantendo CMV em 41,5% e os custos atuais, a Quadrô precisa faturar
+          <strong>R$ 49,5 mil</strong> para zerar — ou cortar custos. Aplicando os pontos
+          1, 2 e 3 do plano, esse valor cai para próximo de <strong>R$ 38 mil</strong>,
+          atingível com aumento de ticket e novos dias de operação.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="checkered" style="margin-top:60px"></div>
+
+<footer>
+  <div class="mark">QUADRÔ PIZZA</div>
+  <p style="margin-bottom:14px">A pizzaria que nasceu pra ser diferente.</p>
+  <div class="small">PORTAL GERENCIAL · ABRIL/2026 · GERADO EM 05.05.2026</div>
+</footer>
+
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastText">Salvo</span>
+</div>
+
+<script>
+/* ============================================================
+   1. TABS — com hash routing
+   ============================================================ */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+
+function activateTab(name){
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  panels.forEach(p => p.classList.toggle('active', p.id === name));
+  history.replaceState(null, '', '#' + name);
+  setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 50);
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    activateTab(tab.dataset.tab);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+
+// hash inicial
+const initial = location.hash.replace('#','');
+if(['visao','vendas','despesas','plano','maio'].includes(initial)){
+  activateTab(initial);
+}
+
+/* ============================================================
+   2. DRILL-DOWN DE DESPESAS
+   ============================================================ */
+document.querySelectorAll('.bar-row').forEach(row => {
+  row.addEventListener('click', () => {
+    const id = row.dataset.detail;
+    const detail = document.getElementById(id);
+    const wasOpen = detail.classList.contains('open');
+    document.querySelectorAll('.bar-detail').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.bar-row').forEach(r => r.classList.remove('open'));
+    if(!wasOpen){
+      detail.classList.add('open');
+      row.classList.add('open');
+    }
+  });
+});
+
+/* ============================================================
+   3. CHECKLIST COM PERSISTÊNCIA
+   ============================================================ */
+const STORAGE_KEY = 'quadro_plano_v1';
+
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {} }
+  catch(e){ return {} }
+}
+function saveProgress(state){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let planState = loadProgress();
+
+function formatDate(ts){
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  return `feito em ${dd}/${mm} às ${hh}:${mi}`;
+}
+
+function updatePlanUI(){
+  const items = document.querySelectorAll('.ponto');
+  let done = 0;
+  items.forEach(item => {
+    const id = item.dataset.id;
+    const tag = item.querySelector('[data-saved]');
+    const lbl = item.querySelector('.btn-label');
+    if(planState[id]){
+      item.classList.add('done');
+      tag.textContent = formatDate(planState[id]);
+      lbl.textContent = 'Concluído';
+      done++;
+    } else {
+      item.classList.remove('done');
+      tag.textContent = '';
+      lbl.textContent = 'Marcar como feito';
+    }
+  });
+
+  const total = items.length;
+  const pct = total === 0 ? 0 : (done / total) * 100;
+
+  const circumference = 2 * Math.PI * 38;
+  const ring = document.getElementById('progressRing');
+  ring.setAttribute('stroke-dashoffset', circumference - (circumference * pct / 100));
+  document.getElementById('progressPct').textContent = Math.round(pct) + '%';
+
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('todoCount').textContent = total - done;
+  document.getElementById('planBadge').textContent = done + '/' + total;
+
+  const title = document.getElementById('planTitle');
+  const sub = document.getElementById('planSubtitle');
+  if(done === 0){
+    title.textContent = 'Vamos começar?';
+    sub.textContent = 'Conclua os 6 itens para virar o resultado da operação';
+  } else if(done < 3){
+    title.textContent = 'Bom começo!';
+    sub.textContent = 'Continue. Os 3 primeiros itens são os de maior impacto.';
+  } else if(done < 6){
+    title.textContent = 'Tá indo bem.';
+    sub.textContent = 'Falta pouco. Já dá pra ver a virada.';
+  } else {
+    title.textContent = 'Top! Plano completo.';
+    sub.textContent = 'Operação reorganizada — agora é manter o controle mensal.';
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function fireConfetti(){
+  const colors = ['#D32027','#FFC528','#1A1410','#2E7D32','#E8742C'];
+  for(let i = 0; i < 60; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+document.querySelectorAll('.check-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.ponto');
+    const id = item.dataset.id;
+    const wasUndone = !planState[id];
+    if(planState[id]){
+      delete planState[id];
+      showToast('Item desmarcado');
+    } else {
+      planState[id] = Date.now();
+      showToast('Item concluído ✓');
+    }
+    saveProgress(planState);
+    updatePlanUI();
+    // confetti se completou tudo
+    if(wasUndone && Object.keys(planState).length === 6){
+      setTimeout(fireConfetti, 200);
+    }
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Tem certeza que quer resetar o progresso do plano?')){
+    planState = {};
+    saveProgress(planState);
+    updatePlanUI();
+    showToast('Progresso resetado');
+  }
+});
+
+updatePlanUI();
+
+/* ============================================================
+   4. CHARTS
+   ============================================================ */
+const charts = {};
+const chartFontFamily = "'DM Sans', sans-serif";
+const tooltipBase = {
+  backgroundColor: '#1A1410',
+  titleFont: { family: 'Archivo Black', size: 12 },
+  bodyFont: { family: 'DM Sans', size: 13 },
+  padding: 12, cornerRadius: 8, displayColors: false
+};
+
+charts.distrib = new Chart(document.getElementById('distribChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['CMV (41,5%)', 'Retirada Sócios (44,5%)', 'Despesas Bancárias (15,3%)', 'Folha (12,5%)', 'Aluguel (10,5%)', 'Outros (8,1%)'],
+    datasets: [{
+      data: [13690.46, 14687.05, 5035.29, 4123.53, 3470.97, 2713.18],
+      backgroundColor: ['#D32027', '#1A1410', '#9E1015', '#FFC528', '#E8742C', '#E5A800'],
+      borderColor: '#1A1410', borderWidth: 2.5, hoverOffset: 14
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '55%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: {
+          font: { family: chartFontFamily, size: 12, weight: '600' },
+          padding: 12, boxWidth: 14, color: '#1A1410'
+        }
+      },
+      tooltip: {
+        ...tooltipBase,
+        callbacks: { label: ctx => ' R$ ' + ctx.parsed.toLocaleString('pt-BR', {minimumFractionDigits:2}) }
+      }
+    }
+  }
+});
+
+const dadosVendas = [
+  {dia:'01/04', dow:'quarta',  v:1622.28},
+  {dia:'02/04', dow:'quinta',  v:1043.54},
+  {dia:'06/04', dow:'segunda', v:1711.24},
+  {dia:'07/04', dow:'terca',   v:1812.21},
+  {dia:'08/04', dow:'quarta',  v:1747.24},
+  {dia:'09/04', dow:'quinta',  v:2072.09},
+  {dia:'10/04', dow:'sexta',   v:1507.33},
+  {dia:'13/04', dow:'segunda', v:1666.25},
+  {dia:'14/04', dow:'terca',   v:2048.07},
+  {dia:'15/04', dow:'quarta',  v:1700.97},
+  {dia:'16/04', dow:'quinta',  v:1472.00},
+  {dia:'17/04', dow:'sexta',   v:1178.69},
+  {dia:'20/04', dow:'segunda', v:52.88},
+  {dia:'22/04', dow:'quarta',  v:1723.78},
+  {dia:'23/04', dow:'quinta',  v:2327.32},
+  {dia:'24/04', dow:'sexta',   v:1499.13},
+  {dia:'27/04', dow:'segunda', v:2069.33},
+  {dia:'28/04', dow:'terca',   v:1773.96},
+  {dia:'29/04', dow:'quarta',  v:2300.39},
+  {dia:'30/04', dow:'quinta',  v:1655.74},
+];
+
+function colorDay(v){
+  if(v < 500) return '#9E1015';
+  if(v > 2000) return '#2E7D32';
+  return '#D32027';
+}
+
+function buildDailyData(filter){
+  const f = filter === 'todos' ? dadosVendas : dadosVendas.filter(d => d.dow === filter);
+  return {
+    labels: f.map(d => d.dia),
+    datasets: [{
+      label: 'Faturamento R$',
+      data: f.map(d => d.v),
+      backgroundColor: f.map(d => colorDay(d.v)),
+      borderColor: '#1A1410', borderWidth: 2, borderRadius: 6
+    }]
+  };
+}
+
+charts.daily = new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: buildDailyData('todos'),
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    animation: { duration: 600 },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...tooltipBase,
+        callbacks: { label: ctx => ' R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits:2}) }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true, grid: { color: 'rgba(0,0,0,0.06)' },
+        ticks: {
+          font: { family: 'Space Mono', size: 11 }, color: '#666',
+          callback: v => 'R$ ' + (v/1000).toFixed(1) + 'k'
+        }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { font: { family: 'Space Mono', size: 10 }, color: '#666' }
+      }
+    }
+  }
+});
+
+document.querySelectorAll('#diaFiltros .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#diaFiltros .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    charts.daily.data = buildDailyData(chip.dataset.dia);
+    charts.daily.update();
+  });
+});
+
+const weekdayMap = {};
+dadosVendas.forEach(d => {
+  if(!weekdayMap[d.dow]) weekdayMap[d.dow] = [];
+  weekdayMap[d.dow].push(d.v);
+});
+const weekdayOrder = ['segunda','terca','quarta','quinta','sexta'];
+const weekdayLabels = {segunda:'Segunda',terca:'Terça',quarta:'Quarta',quinta:'Quinta',sexta:'Sexta'};
+const weekdayAvg = weekdayOrder.map(d => {
+  const arr = weekdayMap[d] || [];
+  return arr.length ? arr.reduce((a,b) => a+b, 0) / arr.length : 0;
+});
+
+charts.weekday = new Chart(document.getElementById('weekdayChart'), {
+  type: 'bar',
+  data: {
+    labels: weekdayOrder.map(d => weekdayLabels[d]),
+    datasets: [{
+      label: 'Média R$',
+      data: weekdayAvg,
+      backgroundColor: ['#FFC528','#E8742C','#D32027','#9E1015','#1A1410'],
+      borderColor: '#1A1410', borderWidth: 2, borderRadius: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...tooltipBase,
+        callbacks: { label: ctx => ' Média: R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits:2}) }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true, grid: { color: 'rgba(0,0,0,0.06)' },
+        ticks: { font: { family: 'Space Mono', size: 11 }, color: '#666',
+          callback: v => 'R$ ' + (v/1000).toFixed(1) + 'k' }
+      },
+      x: { grid: { display: false }, ticks: { font: { family: 'Space Mono', size: 11 }, color: '#666' } }
+    }
+  }
+});
+
+charts.abrilMaio = new Chart(document.getElementById('abrilMaioChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Faturamento','CMV','Outros custos','Resultado'],
+    datasets: [
+      {
+        label: 'Abril (real)',
+        data: [32984.44, -13690.46, -30030.02, -10736.04],
+        backgroundColor: '#1A1410',
+        borderColor: '#1A1410', borderWidth: 2, borderRadius: 6
+      },
+      {
+        label: 'Maio (+5%)',
+        data: [34633.66, -14374.98, -30099.58, -9840.90],
+        backgroundColor: '#D32027',
+        borderColor: '#1A1410', borderWidth: 2, borderRadius: 6
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top', align: 'end',
+        labels: { font: { family: 'Archivo Black', size: 11 }, color: '#1A1410', boxWidth: 14, padding: 10 }
+      },
+      tooltip: {
+        ...tooltipBase, displayColors: true,
+        callbacks: { label: ctx => ' ' + ctx.dataset.label + ': R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits:2}) }
+      }
+    },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.06)' },
+        ticks: { font: { family: 'Space Mono', size: 11 }, color: '#666',
+          callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' } },
+      x: { grid: { display: false }, ticks: { font: { family: 'Archivo Black', size: 11 }, color: '#1A1410' } }
+    }
+  }
+});
+
+charts.cenarios = new Chart(document.getElementById('cenariosChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Abril (real)', 'Maio sem ações', 'Maio + plano #1-3'],
+    datasets: [{
+      data: [-10736, -9841, 41],
+      backgroundColor: ['#9E1015', '#D32027', '#2E7D32'],
+      borderColor: '#1A1410', borderWidth: 2, borderRadius: 6
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...tooltipBase,
+        callbacks: { label: ctx => ' Resultado: R$ ' + ctx.parsed.x.toLocaleString('pt-BR', {minimumFractionDigits:2}) }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.06)' },
+        ticks: { font: { family: 'Space Mono', size: 11 }, color: '#666',
+          callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' } },
+      y: { grid: { display: false }, ticks: { font: { family: 'Archivo Black', size: 11 }, color: '#1A1410' } }
+    }
+  }
+});
+
+/* ============================================================
+   5. ANIMAÇÃO DE BARRAS AO APARECER
+   ============================================================ */
+const bars = document.querySelectorAll('.bar-fill');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const w = entry.target.style.width;
+      entry.target.style.width = '0%';
+      setTimeout(() => { entry.target.style.width = w }, 50);
+    }
+  });
+}, { threshold: 0.3 });
+bars.forEach(b => observer.observe(b));
+</script>
+
+</body>
+</html>
